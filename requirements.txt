@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+torch
+torchvision
+transformers
+pillow
+opencv-python
+python-multipart
+jinja2

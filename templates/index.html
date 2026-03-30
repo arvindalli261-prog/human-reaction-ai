@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Reaction AI Engine</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1 { text-align: center; color: #38bdf8; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; }
+        textarea, input[type="file"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+        button { background: #0284c7; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; width: 100%; transition: background 0.3s; }
+        button:hover { background: #0369a1; }
+        .results { margin-top: 30px; display: none; background: #0f172a; padding: 20px; border-radius: 8px; border: 1px solid #334155; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .card { background: #1e293b; padding: 15px; border-radius: 8px; text-align: center; }
+        .card h3 { margin: 0 0 10px 0; color: #94a3b8; font-size: 14px; text-transform: uppercase; }
+        .card .value { font-size: 28px; font-weight: bold; color: #38bdf8; }
+        .loading { text-align: center; display: none; margin-top: 20px; color: #38bdf8; }    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Human Reaction AI</h1>
+        <div class="subtitle">Predict Emotional Response & Engagement (inspired by Meta TRIBE V2)</div>
+        
+        <form id="aiForm">
+            <div class="form-group">
+                <label for="text">Text Content (Caption, Script, Tweet)</label>
+                <textarea id="text" name="text" rows="4" placeholder="Enter text here..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="file">Media Content (Image or short MP4 Video)</label>
+                <input type="file" id="file" name="file" accept="image/*,video/mp4">
+            </div>
+            
+            <button type="submit">Analyze Content</button>
+        </form>
+
+        <div class="loading" id="loading">Running 🧠 Multimodal AI Analysis... (Downloading models on first run can take ~2 mins)</div>
+
+        <div class="results" id="results">
+            <div class="grid">
+                <div class="card">
+                    <h3>Predicted Emotion</h3>
+                    <div class="value" id="emotionRes">--</div>
+                </div>
+                <div class="card">
+                    <h3>Engagement Score</h3>
+                    <div class="value" id="engagementRes">--/100</div>
+                </div>
+                <div class="card">
+                    <h3>Virality Probability</h3>
+                    <div class="value" id="viralityRes">--%</div>
+                </div>
+                <div class="card">
+                    <h3>Attention Score</h3>
+                    <div class="value" id="attentionRes">--/100</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('aiForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = new FormData();
+            form.append('text', document.getElementById('text').value);
+            const fileInput = document.getElementById('file');
+            if(fileInput.files[0]) {
+                form.append('file', fileInput.files[0]);
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: form
+                });
+                const data = await response.json();
+                
+                document.getElementById('emotionRes').textContent = data.emotion;
+                document.getElementById('engagementRes').textContent = data.engagement_score.toFixed(1);
+                document.getElementById('viralityRes').textContent = data.virality_probability.toFixed(1) + '%';
+                document.getElementById('attentionRes').textContent = data.attention_score.toFixed(1);
+
+                document.getElementById('results').style.display = 'block';
+            } catch (err) {
+                alert('An error occurred while analyzing the content.');
+                console.error(err);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
